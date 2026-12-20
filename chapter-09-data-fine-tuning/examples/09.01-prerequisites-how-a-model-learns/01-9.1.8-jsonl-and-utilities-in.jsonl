@@ -1,0 +1,1 @@
+{"messages":[{"role":"system","content":"You extract data from messages."},{"role":"user","content":"My order 4521 has not arrived!"},{"role":"assistant","content":"{\"type\":\"delivery\",\"order\":\"4521\",\"urgency\":\"high\"}"}]}

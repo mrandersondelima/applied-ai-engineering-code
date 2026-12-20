@@ -1,0 +1,2 @@
+# the node's disk will fill up in less than 4 hours, judging by the last hour of usage
+predict_linear(node_filesystem_avail_bytes{mountpoint="/"}[1h], 4 * 3600) < 0

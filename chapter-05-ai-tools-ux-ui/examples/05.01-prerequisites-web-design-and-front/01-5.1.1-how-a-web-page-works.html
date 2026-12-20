@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Counter</title>
+  <style>
+    body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; }
+    button { font-size: 1.25rem; padding: .5rem 1rem; border-radius: .5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Clicks: <output id="n">0</output></h1>
+    <button id="b">Click</button>
+  </main>
+  <script>
+    let n = 0;
+    document.getElementById('b').addEventListener('click', () => {
+      n += 1;
+      document.getElementById('n').textContent = n;
+    });
+  </script>
+</body>
+</html>

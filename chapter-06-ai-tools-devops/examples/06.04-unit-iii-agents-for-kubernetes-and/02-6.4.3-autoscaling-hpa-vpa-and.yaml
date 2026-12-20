@@ -1,0 +1,24 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata: { name: api, namespace: store }
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: api }
+  minReplicas: 3
+  maxReplicas: 20
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 65 } }
+    - type: Pods
+      pods:
+        metric: { name: http_requests_per_second }
+        target: { type: AverageValue, averageValue: "50" }
+  behavior:
+    scaleDown: { stabilizationWindowSeconds: 300 }          # avoids "up and down" (flapping)
+    scaleUp:   { policies: [{ type: Percent, value: 100, periodSeconds: 60 }] }
+---
+apiVersion: autoscaling.k8s.io/v1
+kind: VerticalPodAutoscaler
+metadata: { name: api-recommendation, namespace: store }
+spec:
+  targetRef: { apiVersion: apps/v1, kind: Deployment, name: api }
+  updatePolicy: { updateMode: "Off" }                        # only recommends; read it with kubectl describe vpa

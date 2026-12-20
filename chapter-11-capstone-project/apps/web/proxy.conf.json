@@ -1,0 +1,8 @@
+{
+  "/api": {
+    "target": "http://localhost:3000",
+    "pathRewrite": { "^/api": "" },
+    "secure": false,
+    "headers": { "x-api-key": "REPLACE_WITH_LOCAL_TEST_KEY" }
+  }
+}

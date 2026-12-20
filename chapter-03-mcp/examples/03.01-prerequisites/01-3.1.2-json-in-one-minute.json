@@ -1,0 +1,7 @@
+{
+  "customer": "Maria",
+  "age": 34,
+  "active": true,
+  "tags": ["vip", "lead"],
+  "address": null
+}

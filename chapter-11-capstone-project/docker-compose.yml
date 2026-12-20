@@ -1,0 +1,12 @@
+# docker-compose.yml
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: livebase
+      POSTGRES_PASSWORD: livebase
+      POSTGRES_DB: livebase
+    ports: ["5432:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+volumes:
+  data:

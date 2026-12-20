@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata: { name: api, namespace: store }
+spec:
+  replicas: 5
+  selector: { matchLabels: { app.kubernetes.io/name: api } }
+  template: { /* same template as the Deployment */ }
+  strategy:
+    canary:
+      steps:
+        - setWeight: 20
+        - pause: { duration: 5m }
+        - analysis: { templates: [{ templateName: success-rate }] }
+        - setWeight: 50
+        - pause: { duration: 5m }
+        - analysis: { templates: [{ templateName: success-rate }] }
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata: { name: success-rate, namespace: store }
+spec:
+  metrics:
+    - name: success
+      interval: 1m
+      count: 5
+      failureLimit: 1
+      successCondition: result[0] >= 0.99
+      provider:
+        prometheus:
+          address: http://prometheus.monitoring:9090
+          query: |
+            sum(rate(http_requests_total{app="api",status!~"5.."}[2m]))
+            / sum(rate(http_requests_total{app="api"}[2m]))

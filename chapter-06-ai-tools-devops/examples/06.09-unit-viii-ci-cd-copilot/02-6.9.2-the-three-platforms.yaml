@@ -1,0 +1,26 @@
+stages: [test, security, build, deploy]
+default:
+  image: node:22
+  cache: { key: { files: [package-lock.json] }, paths: [.npm/] }
+
+tests:
+  stage: test
+  script: [npm ci --cache .npm --prefer-offline, npm run lint, npm test]
+  coverage: '/All files[^|]*\|[^|]*\s+([\d.]+)/'
+
+sast:
+  stage: security
+  include_template: Security/SAST.gitlab-ci.yml     # use `include:` at the root level; simplified example
+
+deploy-staging:
+  stage: deploy
+  environment: staging
+  script: [./deploy.sh staging]
+  rules: [{ if: '$CI_COMMIT_BRANCH == "main"' }]
+
+deploy-prod:
+  stage: deploy
+  environment: production
+  script: [./deploy.sh production]
+  when: manual
+  rules: [{ if: '$CI_COMMIT_BRANCH == "main"' }]

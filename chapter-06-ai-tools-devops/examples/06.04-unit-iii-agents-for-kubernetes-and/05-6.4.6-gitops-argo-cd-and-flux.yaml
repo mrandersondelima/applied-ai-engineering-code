@@ -1,0 +1,19 @@
+# Argo CD
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: { name: api, namespace: argocd }
+spec:
+  project: default
+  source: { repoURL: https://git.example.com/platform/gitops.git, targetRevision: main, path: apps/api/overlays/prod }
+  destination: { server: https://kubernetes.default.svc, namespace: store }
+  syncPolicy: { automated: { prune: true, selfHeal: true }, syncOptions: [CreateNamespace=true] }
+# Flux (equivalent in two objects)
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata: { name: gitops, namespace: flux-system }
+spec: { interval: 1m, url: https://git.example.com/platform/gitops.git, ref: { branch: main } }
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata: { name: api, namespace: flux-system }
+spec: { interval: 5m, path: ./apps/api/overlays/prod, prune: true, sourceRef: { kind: GitRepository, name: gitops } }

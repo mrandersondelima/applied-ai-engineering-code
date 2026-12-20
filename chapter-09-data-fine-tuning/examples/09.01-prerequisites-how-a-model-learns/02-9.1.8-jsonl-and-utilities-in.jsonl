@@ -1,0 +1,1 @@
+{"messages":[{"role":"system","content":"You extract data from messages."},{"role":"user","content":"What is the return deadline?"},{"role":"assistant","content":"{\"type\":\"question\",\"order\":null,\"urgency\":\"low\"}"}]}

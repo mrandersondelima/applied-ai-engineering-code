@@ -1,0 +1,14 @@
+# playbooks/pod-oomkilled-repeated.yaml
+id: pod-oomkilled-repeated
+alert: PodOOMKilledRepeated
+level: 1                       # 1 = automatic; 2 = with approval; 3 = diagnosis only
+scope: { environments: [dev, staging], forbidden_namespaces: [kube-system, payments] }
+limits: { max_runs_per_hour: 2, max_runs_per_day: 5 }
+preconditions:
+  - { type: min_ready_replicas, value: 2 }
+  - { type: no_open_incident }
+  - { type: outside_freeze }
+mitigation:
+  - { action: restart_pod, target: alert_pod }
+validation: { metric: 'sum(increase(kube_pod_container_status_restarts_total{pod="{pod}"}[10m]))', expected: '== 0', windowMin: 10 }
+on_failure: [{ action: open_incident, severity: SEV3 }, { action: notify, channel: '#on-call' }]

@@ -1,0 +1,25 @@
+<!-- web/index.html -->
+<!doctype html>
+<meta charset="utf-8">
+<title>Helpdesk</title>
+<h1>My tickets</h1>
+<pre id="list">loading...</pre>
+<form id="f">
+  <input name="title" placeholder="Title" required minlength="5">
+  <input name="description" placeholder="Description" required minlength="5">
+  <select name="priority"><option>low</option><option selected>medium</option><option>high</option></select>
+  <button>Open ticket</button>
+</form>
+<script>
+async function load() {
+  const r = await fetch('/api/tickets'); const j = await r.json();
+  document.getElementById('list').textContent = j.text;
+}
+document.getElementById('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(e.target));
+  await fetch('/api/tickets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) });
+  e.target.reset(); load();
+});
+load();
+</script>

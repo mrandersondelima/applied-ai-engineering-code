@@ -1,0 +1,64 @@
+# k8s/agents-service.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agents-service
+  namespace: ai-support
+spec:
+  replicas: 3
+  selector:
+    matchLabels: { app: agents-service }
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }     # never reduces capacity during the update
+  template:
+    metadata:
+      labels: { app: agents-service }
+    spec:
+      terminationGracePeriodSeconds: 70                   # longer than the longest request (60 s)
+      securityContext: { runAsNonRoot: true }
+      containers:
+        - name: app
+          image: registry.example.com/ai/agents-service:1.4.2      # a fixed version, never "latest"
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: LLM_GATEWAY_URL
+              value: http://llm-gateway.ai-platform.svc.cluster.local
+            - name: TASK_TIMEOUT_MS
+              value: '60000'
+            - name: INTERNAL_KEY
+              valueFrom: { secretKeyRef: { name: agents-service, key: internal-key } }
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: 8080 }
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          lifecycle:
+            preStop: { exec: { command: ['sleep', '10'] } }       # gives the load balancer time to take the Pod out of the route
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agents-service
+  namespace: ai-support
+spec:
+  selector: { app: agents-service }
+  ports: [{ port: 80, targetPort: 8080 }]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: agents-service
+  namespace: ai-support
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: agents-service }
+  minReplicas: 3
+  maxReplicas: 7                                          # a ceiling set by the provider's limit (Little's Law)
+  metrics:
+    - type: Resource
+      resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } }

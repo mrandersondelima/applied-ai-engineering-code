@@ -1,0 +1,6 @@
+# 5xx rate per route
+sum by (route) (rate(http_requests_total{app="api",status=~"5.."}[5m]))
+  / sum by (route) (rate(http_requests_total{app="api"}[5m]))
+
+# p95 latency
+histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{app="api"}[5m])))

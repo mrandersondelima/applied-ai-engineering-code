@@ -1,0 +1,3 @@
+{ "name": "Critical bug: on-call", "trigger": "ticket-created",
+  "conditions": [ { "field": "type", "operator": "equal", "value": "bug" }, { "field": "priority", "operator": "equal", "value": "critical" } ],
+  "actions": [ { "type": "notify", "channel": "#on-call", "message": "Critical bug created" }, { "type": "assign", "person": "Diego" } ] }

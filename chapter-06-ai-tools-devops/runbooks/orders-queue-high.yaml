@@ -1,0 +1,18 @@
+# runbooks/orders-queue-high.yaml
+id: orders-queue-high
+trigger: { alert: OrdersQueueHigh }
+steps:
+  - id: workers
+    description: Check that the workers are healthy
+    type: read
+    command: [kubectl, -n, store, get, pods, -l, app=orders-worker, -o, json]
+    expected: all Running and ready
+  - id: errors
+    description: Read the worker's latest errors
+    type: read
+    command: [kubectl, -n, store, logs, deploy/orders-worker, --tail=100]
+  - id: rollback
+    description: Roll back to the previous version
+    type: write
+    condition: workers in CrashLoopBackOff and a deploy in the last 2 hours
+    action: { action: rollback, app: orders, environment: prod }

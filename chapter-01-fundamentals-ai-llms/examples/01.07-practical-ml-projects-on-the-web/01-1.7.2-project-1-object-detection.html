@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<body>
+  <video id="v" width="640" height="480" autoplay muted></video>
+  <canvas id="c" width="640" height="480" style="position:absolute;left:8px;top:8px"></canvas>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd"></script>
+  <script>
+    const video = document.getElementById('v');
+    const ctx = document.getElementById('c').getContext('2d');
+
+    async function start() {
+      video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true });
+      await new Promise(r => video.onloadedmetadata = r);
+      const model = await cocoSsd.load();
+      loop(model);
+    }
+
+    async function loop(model) {
+      const detections = await model.detect(video);
+      ctx.clearRect(0, 0, 640, 480);
+      for (const d of detections) {
+        const [x, y, w, h] = d.bbox;
+        ctx.strokeStyle = 'lime'; ctx.lineWidth = 2;
+        ctx.strokeRect(x, y, w, h);
+        ctx.fillStyle = 'lime'; ctx.font = '16px sans-serif';
+        ctx.fillText(`${d.class} ${(d.score * 100).toFixed(0)}%`, x, y > 16 ? y - 4 : y + 16);
+      }
+      requestAnimationFrame(() => loop(model));
+    }
+    start();
+  </script>
+</body>
+</html>

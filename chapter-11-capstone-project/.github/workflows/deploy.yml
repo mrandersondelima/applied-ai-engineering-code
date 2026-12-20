@@ -1,0 +1,34 @@
+# .github/workflows/deploy.yml (skeleton: adapt it to your platform)
+name: deploy
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write   # federated authentication (OIDC) with the cloud, with no long-lived keys
+
+jobs:
+  staging:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and publish the image
+        run: echo "docker build -t registry/livebase:${{ github.sha }} . && docker push ..."
+      - name: Migrate the database
+        run: echo "npm run migrate"   # uses a secret from the 'staging' environment
+      - name: Deploy
+        run: echo "your platform's deployment command"
+      - name: Smoke test
+        run: echo "curl -fsS https://staging.example.com/healthz"
+
+  production:
+    needs: staging
+    runs-on: ubuntu-latest
+    environment: production   # configure required reviewers in this environment
+    steps:
+      - run: echo "the same sequence, with the same image (same hash) approved in staging"
